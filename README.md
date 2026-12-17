@@ -1,4 +1,11 @@
-# SND@LHC testbeam: shape systematics from a chi-squared fit (Simplex)
+# SND@LHC hit-density analysis: test-beam chi-squared fit (step 1) and b-shift systematics (step 2)
+
+This repository collects the steps of the analysis. **Step 1** (`event_tree_production/`, `chi_squared_simplex/`) fits the data–MC
+difference of the SciFi hit density in the test beams. **Step 2** (`b_shift_systematics/`) uses the fitted shifts to correct the
+neutrino MC and builds the systematic variations from their errors. The rest of this README describes step 1; step 2 has its own
+README in `b_shift_systematics/`.
+
+## Step 1: test-beam chi-squared fit (Simplex)
 
 Data–MC comparison of the summed hit density in the SND@LHC SciFi, for the 2023 pion/muon and 2024 electron/pion
 test beams, using the **adaptive hit-timing window** (clamp 2.0). For each beam energy the MC is shifted and scaled to
@@ -6,9 +13,14 @@ the data with a 4-parameter Minuit2 Simplex fit. The fitted (shifted) MC is then
 remaining data–MC difference is quantified with a constant `s`.
 
 ```
+STEP 1  (test beam)
 event-tree production          chi-squared fit (one run per energy)                      result
-data + MC (sndsw files) ──►  Event trees (data, MC) ──► fit 2 shifts b + 2 scales (Simplex) ──► b, scales, s, χ²/NDF, plots
-event_tree_production/       (ROOT files, tree "Event")      chi_squared_simplex/
+data + MC (sndsw files) ──►  Event trees (data, MC) ──► fit 2 shifts b + 2 scales (Simplex) ──► b, errors on b, scales, s, χ²/NDF
+event_tree_production/       (ROOT files, tree "Event")      chi_squared_simplex/                          │
+                                                                                                          ▼
+STEP 2  (neutrino MC)                                                                          b and σ_b tables
+neutrino MC, 2022 / 2024 ──► dens_sel + b(E)  ──► ± σ_b variations (24 trees) ──► per-year and combined 2022+2024 files
+b_shift_systematics/          (nominal)           (systematics)
 ```
 
 ## Analysis steps in this repository
@@ -37,7 +49,7 @@ The `b` values in the results table below are the inputs of step 2.
   access to the converted test-beam data and the simulation files on EOS.
 - Run on lxplus, or anywhere with EOS mounted.
 
-## 1. Event-tree production
+### Step 1a: Event-tree production
 
 Both macros read the SciFi digi hits, filter them with a per-plane maximum clock cycle, and write a `TTree` named
 `Event`.
@@ -63,7 +75,7 @@ root -l -b -q 'testbeam_density_hits_peaktiming_hadrons_adaptiveHitTiming.cpp(30
 root -l -b -q 'testbeam_density_hits_peaktiming_hadrons_adaptiveHitTiming.cpp(300, 0.5, 1.8, true)'
 ```
 
-## 2. Chi-squared fits
+### Step 1b: Chi-squared fits
 
 The energy in GeV is the macro argument (default 300):
 

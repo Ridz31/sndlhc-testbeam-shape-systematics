@@ -1,4 +1,4 @@
-# Step 2: b-shift systematics for the νe observation analysis (hit density)
+# Step 2: b-shift systematics for the neutrino MC (νe observation analysis, hit density)
 
 Input from step 1 (`../chi_squared_simplex`): the fitted shifts `b_e` (2024 electrons) and `b_p` (2023 pions/muons) and their errors,
 see the results table in the top-level README. The errors on `b` are flagged there as unreliable (Simplex, not converged), so the
@@ -24,16 +24,53 @@ systematic variations from the error on the shift parameter `b`. Done per year (
 
 ## Pipeline
 
-| Step | Script | Output |
+| Stage | Script | Output |
 |---|---|---|
-| 1 | `scripts/nueHitDensityHistograms_update.py <year>` (`SKIP_DATA=1` for MC only) | `snd_0mu_summaryTree_nu_<year>_2026update_withlumiscaling.root` (nominal), `snd_0mu_summary_nu_<year>_...root` (in-script variations), `checkDataCuts_TEMP_<year>_2026update.root` |
-| 2 | `scripts/Cloning_Trees_2026update_berrors.py <year>` | `snd_0mu_summaryTree_nu_<year>_2026update_cloned.root` (nominal + 24 clones) |
-| 3 | `scripts/Adding_Systematics_2026update_berrors.py <year>` | `snd_0mu_summary_<year>_2026update.root` (nominal + 24 variation trees) |
-| 4 | `scripts/merge_nominal_lumiscaled.py`, `scripts/merge_histograms.py` | combined nominal tree / histograms |
-| 5 | steps 2-3 with `2022_2024` | `snd_0mu_summary_2022_2024_2026update.root` |
+| 2a | `scripts/nueHitDensityHistograms_update.py <year>` (`SKIP_DATA=1` for MC only) | `snd_0mu_summaryTree_nu_<year>_2026update_withlumiscaling.root` (nominal), `snd_0mu_summary_nu_<year>_...root` (in-script variations), `checkDataCuts_TEMP_<year>_2026update.root` |
+| 2b | `scripts/Cloning_Trees_2026update_berrors.py <year>` | `snd_0mu_summaryTree_nu_<year>_2026update_cloned.root` (nominal + 24 clones) |
+| 2c | `scripts/Adding_Systematics_2026update_berrors.py <year>` | `snd_0mu_summary_<year>_2026update.root` (nominal + 24 variation trees) |
+| 2d | `scripts/merge_nominal_lumiscaled.py <dir>`, `scripts/merge_histograms.py <dir>` | combined 2022+2024 nominal tree / histograms |
+| 2e | 2b and 2c again, with `2022_2024` as the argument | `snd_0mu_summary_2022_2024_2026update.root` |
 | – | `scripts/merge_data_summary_trees.py <dir>` | combined data summary tree (data: no systematics) |
 
-Run everything (from this folder): `source env_setup.sh && ./run_pipeline.sh <output_dir>`.
+## How to run
+
+Edit `ALIBUILD_WORK_DIR` in `env_setup.sh` first (it must point at an sndsw build that provides `SndlhcGeo`).
+
+**Everything (MC, both years, per-year and combined):**
+
+```bash
+cd b_shift_systematics
+source env_setup.sh
+./run_pipeline.sh /path/to/output          # about 10 minutes for the full MC; creates 2022/ 2024/ sys_2022/ sys_2024/ combined/ sys_2022_2024/
+```
+
+The final systematics files are `sys_2022/snd_0mu_summary_2022_2026update.root`, `sys_2024/snd_0mu_summary_2024_2026update.root`
+and `sys_2022_2024/snd_0mu_summary_2022_2024_2026update.root` (nominal tree + 24 up/down trees each).
+`run_pipeline.sh` runs the MC only; the data are produced separately (below).
+
+**Quick test (1000 MC events, one year):**
+
+```bash
+mkdir -p /tmp/test2022 && cd /tmp/test2022
+SKIP_DATA=1 MAX_EVENTS=1000 python3 /path/to/repo/b_shift_systematics/scripts/nueHitDensityHistograms_update.py 2022
+```
+
+**One year by hand (stages 2a to 2c):**
+
+```bash
+OUT=/path/to/output; S=/path/to/repo/b_shift_systematics/scripts; export SUMMARY_DIR=$OUT
+mkdir -p $OUT/2022 $OUT/sys_2022
+(cd $OUT/2022     && SKIP_DATA=1 python3 $S/nueHitDensityHistograms_update.py 2022)
+(cd $OUT/sys_2022 && python3 $S/Cloning_Trees_2026update_berrors.py 2022 && python3 $S/Adding_Systematics_2026update_berrors.py 2022)
+```
+
+**Data (no systematics, per year, then combined):**
+
+```bash
+for y in 2022 2024; do mkdir -p $OUT/data/$y && (cd $OUT/data/$y && SKIP_MC=1 python3 $S/nueHitDensityHistograms_update.py $y); done
+python3 $S/merge_data_summary_trees.py $OUT/data       # -> $OUT/data/snd_0mu_summary_data_2022_2024_2026update.root
+```
 
 ## Requirements / not included
 
