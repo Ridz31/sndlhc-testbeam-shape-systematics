@@ -1,11 +1,9 @@
 // =============================================================================
 // chi_squared_2023_pion_muon_adaptive_clamp2p0_direct_simplex.cpp
-// TB2023 pions + muons, ADAPTIVE hit timing, clamp 2.0. Same inputs, chi2 and s as
-// chi_squared_2023_pion_muon_adaptive_clamp2p0.cpp, but b_p, b_mu, pion_scale and muon_scale are all
-// fitted together by Minuit2 SIMPLEX (the same fit as chi_squared_2023_pion_muon_adaptive_clamp2p0.cpp, so the
-// fit values match the summary table) and the errors come from HESSE called at the Simplex minimum.
-// Status, edm, covariance status and the correlation matrix are printed.
-// See README_migrad_hesse_adaptive_clamp2p0.md.
+// TB2023 pions + muons, ADAPTIVE hit timing, clamp 2.0. One 4-parameter Minuit2 Simplex fit (b_p, b_mu, pion_scale,
+// muon_scale fitted together, no grid scan), then s from the bin of largest |data - MC| (bins with >= 100 entries)
+// and the chi2 re-evaluated with variance (sqrt(N_MC) + s*N_MC)^2. Errors come from Minimizer::Errors() with the
+// covariance status printed (no Hesse call).
 // Run:  root -l -b -q 'chi_squared_2023_pion_muon_adaptive_clamp2p0_direct_simplex.cpp(200)'   (argument = energy in GeV, default 300)
 // =============================================================================
 #include <iostream>
