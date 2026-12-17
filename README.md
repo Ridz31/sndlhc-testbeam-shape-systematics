@@ -11,6 +11,15 @@ data + MC (sndsw files) ──►  Event trees (data, MC) ──► fit 2 shifts
 event_tree_production/       (ROOT files, tree "Event")      chi_squared_simplex/
 ```
 
+## Analysis steps in this repository
+
+| Step | Folder | What it does |
+|---|---|---|
+| 1 | `event_tree_production/`, `chi_squared_simplex/` | Test-beam data–MC comparison: fits the shifts `b` and scales of the MC hit density (this README) |
+| 2 | `b_shift_systematics/` | Applies the fitted `b` shift to the neutrino MC (nominal) and builds the ±σ_b systematic variations, per year and combined 2022+2024 (see `b_shift_systematics/README.md`) |
+
+The `b` values in the results table below are the inputs of step 2.
+
 ## Repository layout
 
 | Path | What it is |
@@ -19,6 +28,7 @@ event_tree_production/       (ROOT files, tree "Event")      chi_squared_simplex
 | `event_tree_production/testbeam2024_electrons_W_adaptivetiming.cpp` | Builds the 2024 electron event trees (W walls), data and MC, with adaptive hit timing |
 | `chi_squared_simplex/chi_squared_2023_pion_muon_adaptive_clamp2p0_direct_simplex.cpp` | 2023 pions + muons fit: `b_p`, `b_mu`, `pion_scale`, `muon_scale` |
 | `chi_squared_simplex/chi_squared_2024_electron_pion_adaptive_clamp2p0_direct_simplex.cpp` | 2024 electrons + pions fit: `b_e`, `b_p`, `e_scale`, `p_scale` |
+| `b_shift_systematics/` | Step 2: b-shift nominal and ±σ_b systematics on the neutrino MC (own README) |
 
 ## Requirements
 

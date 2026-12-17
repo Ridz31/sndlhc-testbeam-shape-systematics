@@ -1,0 +1,5 @@
+*.root
+*.log
+__pycache__/
+*.pyc
+done.txt
